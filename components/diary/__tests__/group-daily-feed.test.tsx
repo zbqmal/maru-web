@@ -120,7 +120,9 @@ describe("GroupDailyFeed", () => {
   it("shows loading spinner while loading", () => {
     mockFeedResult = { data: undefined, isLoading: true, isError: false, refetch: mockRefetch };
     render(<GroupDailyFeed groupId="g1" date="2026-08-26" totalQuestions={2} />);
-    expect(screen.getByRole("status", { name: "오늘의 기록을 불러오는 중..." })).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "오늘의 기록을 불러오는 중..." })
+    ).toBeInTheDocument();
   });
 
   it("shows error state and calls refetch on retry", async () => {
@@ -252,5 +254,28 @@ describe("GroupDailyFeed", () => {
     fireEvent.error(image);
 
     expect(mockRefetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("GroupDailyFeed custom title", () => {
+  it("uses the provided title and empty description for a past date", () => {
+    mockFeedResult = {
+      data: { date: "2026-08-20", members: [] },
+      isLoading: false,
+      isError: false,
+      refetch: mockRefetch,
+    };
+    render(
+      <GroupDailyFeed
+        groupId="g1"
+        date="2026-08-20"
+        totalQuestions={2}
+        title="8월 20일 (목)의 기록"
+        emptyDescription="이 날은 아무도 기록하지 않았어요."
+      />
+    );
+
+    expect(screen.getByText("8월 20일 (목)의 기록")).toBeInTheDocument();
+    expect(screen.getByText("이 날은 아무도 기록하지 않았어요.")).toBeInTheDocument();
   });
 });

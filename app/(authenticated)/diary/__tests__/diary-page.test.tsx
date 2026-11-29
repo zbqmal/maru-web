@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DiaryPage from "../page";
 import type { Group } from "@/lib/api/groups";
@@ -114,6 +114,22 @@ jest.mock("@/hooks/use-group-daily-feed", () => ({
   },
 }));
 
+let mockMonthlyActivityResult: {
+  data:
+    | {
+        month: string;
+        recordedDates: string[];
+        allMembersRecordedDates: string[];
+        currentStreak: number | null;
+      }
+    | undefined;
+  isLoading: boolean;
+} = { data: undefined, isLoading: false };
+
+jest.mock("@/hooks/use-monthly-activity", () => ({
+  useMonthlyActivityQuery: () => mockMonthlyActivityResult,
+}));
+
 jest.mock("@/hooks/use-diary-answers", () => ({
   useCreateAnswerMutation: () => ({ mutateAsync: mockCreateAnswerMutateAsync }),
   useUpdateAnswerMutation: () => ({ mutateAsync: mockUpdateAnswerMutateAsync }),
@@ -121,7 +137,11 @@ jest.mock("@/hooks/use-diary-answers", () => ({
 
 jest.mock("@/hooks/use-diary-photos", () => ({
   useRegisterDiaryPhotoMutation: () => ({ mutateAsync: mockRegisterPhotoMutateAsync }),
-  useDeleteDiaryPhotoMutation: () => ({ mutate: jest.fn(), isPending: false, variables: undefined }),
+  useDeleteDiaryPhotoMutation: () => ({
+    mutate: jest.fn(),
+    isPending: false,
+    variables: undefined,
+  }),
 }));
 
 jest.mock("@/lib/api/diary", () => ({
@@ -428,5 +448,30 @@ describe("DiaryPage", () => {
 
     await waitFor(() => expect(mockCreateAnswerMutateAsync).toHaveBeenCalled());
     expect(screen.getByRole("textbox")).toBeInTheDocument();
+  });
+
+  it("shows the monthly streak and month summary in the sidebar", () => {
+    mockMonthlyActivityResult = {
+      data: {
+        month: "2026-08",
+        recordedDates: ["2026-08-24", "2026-08-25", "2026-08-26"],
+        allMembersRecordedDates: ["2026-08-25"],
+        currentStreak: 3,
+      },
+      isLoading: false,
+    };
+
+    render(<DiaryPage />);
+
+    const sidebar = screen.getByRole("complementary", { name: "요약 정보" });
+    expect(within(sidebar).getByTestId("monthly-streak-value")).toHaveTextContent("3일 연속");
+    expect(within(sidebar).getByText(/내가 기록한 날/)).toHaveTextContent("내가 기록한 날 3일");
+    expect(within(sidebar).getByText(/모두가 기록한 날/)).toHaveTextContent("모두가 기록한 날 1일");
+    expect(within(sidebar).getByRole("link", { name: "달력에서 보기" })).toHaveAttribute(
+      "href",
+      "/calendar"
+    );
+
+    mockMonthlyActivityResult = { data: undefined, isLoading: false };
   });
 });
