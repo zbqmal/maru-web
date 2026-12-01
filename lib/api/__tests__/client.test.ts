@@ -53,6 +53,25 @@ describe("apiRequest", () => {
     });
   });
 
+  it("supports a same-origin proxy path as the base URL", async () => {
+    process.env.NEXT_PUBLIC_API_URL = "/api/";
+    (global.fetch as jest.Mock).mockResolvedValue(
+      createMockResponse({
+        ok: true,
+        status: 200,
+        contentType: "application/json",
+        jsonData: { ok: true },
+      })
+    );
+
+    await apiRequest("/me");
+
+    expect(global.fetch).toHaveBeenCalledWith("/api/me", {
+      credentials: "include",
+      headers: expect.any(Headers),
+    });
+  });
+
   it("serializes object body to JSON", async () => {
     const mockResponse = createMockResponse({
       ok: true,

@@ -18,9 +18,12 @@ const NAV_ITEMS = [
 
 type SidebarProps = {
   currentUser: AuthUser;
+  className?: string;
+  /** Called when a navigation link is followed (used to close the mobile drawer). */
+  onNavigate?: () => void;
 };
 
-const Sidebar = ({ currentUser }: SidebarProps) => {
+const Sidebar = ({ currentUser, className, onNavigate }: SidebarProps) => {
   const pathname = usePathname();
   const { activeGroup, isLoading } = useActiveGroupQuery();
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -41,10 +44,15 @@ const Sidebar = ({ currentUser }: SidebarProps) => {
 
   return (
     <>
-      <aside className="flex h-full w-52 shrink-0 flex-col border-r border-border bg-surface">
+      <aside
+        className={cn(
+          "flex h-full w-52 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface",
+          className
+        )}
+      >
         {/* Logo */}
         <div className="px-5 pt-6 pb-4">
-          <Link href="/diary" className="block">
+          <Link href="/diary" className="block" onClick={onNavigate}>
             <p className="text-lg font-bold text-foreground">MARU</p>
             <p className="text-xs text-muted-foreground">우리의 하루를, 함께</p>
           </Link>
@@ -65,6 +73,7 @@ const Sidebar = ({ currentUser }: SidebarProps) => {
                     : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
                 )}
                 aria-current={active ? "page" : undefined}
+                onClick={onNavigate}
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 {label}
