@@ -25,3 +25,11 @@ export const updateProfileName = (body: UpdateNameInput) =>
 
 export const updateProfileBirthday = (body: UpdateBirthdayInput) =>
   apiRequest<Profile>("/profile/birthday", { method: "PATCH", body });
+
+export interface DeleteAccountInput {
+  password: string;
+}
+
+/** Permanently deletes the signed-in account. The API clears the session cookie. */
+export const deleteAccount = (body: DeleteAccountInput) =>
+  apiRequest<void>("/profile", { method: "DELETE", body });

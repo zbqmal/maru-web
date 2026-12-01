@@ -68,7 +68,7 @@ const DeleteGroupDialog = ({ open, onOpenChange, group, currentUserId }: DeleteG
                 이 작업은 되돌릴 수 없으며 그룹 데이터가 모두 삭제됩니다.
               </p>
               <p className="text-xs text-muted-foreground">
-                그룹, 멤버십, 초대, 질문, 기록 데이터가 함께 삭제됩니다.
+                그룹, 멤버십, 초대, 질문, 기록과 사진이 함께 삭제됩니다.
               </p>
             </div>
           </div>

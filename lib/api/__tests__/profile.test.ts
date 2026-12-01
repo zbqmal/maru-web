@@ -1,4 +1,4 @@
-import { getProfile, updateProfileBirthday, updateProfileName } from "@/lib/api/profile";
+import { deleteAccount, getProfile, updateProfileBirthday, updateProfileName } from "@/lib/api/profile";
 
 describe("profile api", () => {
   const originalFetch = global.fetch;
@@ -82,6 +82,21 @@ describe("profile api", () => {
         method: "PATCH",
         credentials: "include",
         body: JSON.stringify({ birthday: "1995-10-08" }),
+      }),
+    );
+  });
+
+  it("sends DELETE /profile with the password to delete the account", async () => {
+    (global.fetch as jest.Mock).mockResolvedValue(createMockResponse({ ok: true, status: 204 }));
+
+    await expect(deleteAccount({ password: "Str0ngPassword!" })).resolves.toBeNull();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://localhost:3001/profile",
+      expect.objectContaining({
+        method: "DELETE",
+        credentials: "include",
+        body: JSON.stringify({ password: "Str0ngPassword!" }),
       }),
     );
   });
