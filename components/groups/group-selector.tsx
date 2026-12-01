@@ -87,7 +87,7 @@ const GroupSelector = ({ className }: GroupSelectorProps) => {
             aria-expanded={dropdownOpen}
             aria-label="그룹 선택"
             className={cn(
-              "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold",
+              "flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold sm:px-3",
               "hover:bg-surface-muted transition-colors",
               activeGroup ? "text-foreground" : "text-muted-foreground"
             )}
@@ -95,7 +95,7 @@ const GroupSelector = ({ className }: GroupSelectorProps) => {
             {activeGroup ? (
               <>
                 <Avatar fallback={activeGroup.name} size="default" className="bg-amber-200" />
-                <span>{activeGroup.name}</span>
+                <span className="max-w-[8rem] truncate sm:max-w-none">{activeGroup.name}</span>
               </>
             ) : (
               <span>그룹 선택</span>
@@ -104,7 +104,7 @@ const GroupSelector = ({ className }: GroupSelectorProps) => {
           </button>
 
           {activeGroup && (
-            <span className="ml-4 flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="ml-4 hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
               <Users className="h-4 w-4" aria-hidden="true" />
               멤버 {activeGroup.memberships.length}명
             </span>

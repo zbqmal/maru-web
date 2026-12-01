@@ -28,7 +28,7 @@ import { logout } from "@/lib/api/auth";
 
 const mockLogout = logout as jest.MockedFunction<typeof logout>;
 
-const renderTopNav = () => {
+const renderTopNav = (props: { onOpenMenu?: () => void } = {}) => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -48,6 +48,7 @@ const renderTopNav = () => {
           createdAt: "",
           updatedAt: "",
         }}
+        {...props}
       />
     </QueryClientProvider>
   );
@@ -108,5 +109,27 @@ describe("TopNav", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("로그아웃에 실패했습니다.");
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("does not link to the unbuilt notification settings page", async () => {
+    const user = userEvent.setup();
+    renderTopNav();
+
+    expect(screen.queryByRole("button", { name: "알림" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "사용자 메뉴" }));
+
+    expect(screen.queryByRole("link", { name: /알림 설정/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /프로필/ })).toBeInTheDocument();
+  });
+
+  it("shows a menu button that opens the mobile navigation", async () => {
+    const user = userEvent.setup();
+    const onOpenMenu = jest.fn();
+    renderTopNav({ onOpenMenu });
+
+    await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
+
+    expect(onOpenMenu).toHaveBeenCalledTimes(1);
   });
 });

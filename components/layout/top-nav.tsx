@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { Bell, ChevronDown, LogOut, User } from "lucide-react";
+import { ChevronDown, LogOut, Menu, User } from "lucide-react";
 import Avatar from "@/components/ui/avatar";
 import type { AuthUser } from "@/lib/api/auth";
 import { logout } from "@/lib/api/auth";
@@ -13,9 +13,11 @@ import GroupSelector from "../groups/group-selector";
 
 type TopNavProps = {
   currentUser: AuthUser;
+  /** Opens the navigation drawer on small screens. */
+  onOpenMenu?: () => void;
 };
 
-const TopNav = ({ currentUser }: TopNavProps) => {
+const TopNav = ({ currentUser, onOpenMenu }: TopNavProps) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -36,21 +38,25 @@ const TopNav = ({ currentUser }: TopNavProps) => {
   });
 
   return (
-    <header className="flex h-14 items-center gap-4 border-b border-border bg-surface px-6">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-surface px-3 md:gap-4 md:px-6">
+      {onOpenMenu && (
+        <button
+          type="button"
+          aria-label="메뉴 열기"
+          onClick={onOpenMenu}
+          className="rounded-lg p-2 text-muted-foreground hover:bg-surface-muted md:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      )}
+
       {/* Group switcher */}
-      <div className="flex flex-1 items-center gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <GroupSelector />
       </div>
 
       {/* Right actions */}
       <div className="flex items-center gap-2">
-        <button
-          aria-label="알림"
-          className="rounded-full p-2 text-muted-foreground hover:bg-surface-muted"
-        >
-          <Bell className="h-5 w-5" />
-        </button>
-
         {/* User menu */}
         <div className="relative">
           <button
@@ -60,7 +66,9 @@ const TopNav = ({ currentUser }: TopNavProps) => {
             className="flex items-center gap-1.5 rounded-full px-2 py-1 hover:bg-surface-muted"
           >
             <Avatar fallback={currentUser.name} size="sm" />
-            <span className="text-sm font-medium text-foreground">{currentUser.name}</span>
+            <span className="hidden text-sm font-medium text-foreground sm:inline">
+              {currentUser.name}
+            </span>
             <ChevronDown className="h-3.5 w-3.5 text-muted" />
           </button>
 
@@ -72,7 +80,7 @@ const TopNav = ({ currentUser }: TopNavProps) => {
                 onClick={() => setUserMenuOpen(false)}
                 aria-hidden="true"
               />
-              <div className="absolute right-0 z-20 mt-2 w-56 rounded-xl border border-border bg-surface py-1 shadow-lg">
+              <div className="absolute right-0 z-20 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-surface py-1 shadow-lg">
                 <div className="border-b border-border px-4 py-3">
                   <p className="truncate text-sm font-semibold text-foreground">
                     {currentUser.name}
@@ -83,12 +91,6 @@ const TopNav = ({ currentUser }: TopNavProps) => {
                   href="/profile"
                   icon={User}
                   label="프로필"
-                  onClick={() => setUserMenuOpen(false)}
-                />
-                <UserMenuItem
-                  href="/settings/notifications"
-                  icon={Bell}
-                  label="알림 설정"
                   onClick={() => setUserMenuOpen(false)}
                 />
                 <hr className="my-1 border-border" />
