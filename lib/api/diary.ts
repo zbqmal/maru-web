@@ -108,6 +108,29 @@ export interface GroupDailyFeedResponse {
   members: FeedMemberEntry[];
 }
 
+export interface MonthlyActivityResponse {
+  /** Calendar month in YYYY-MM format. */
+  month: string;
+  /** Dates (YYYY-MM-DD) on which the current user recorded. */
+  recordedDates: string[];
+  /** Dates (YYYY-MM-DD) on which every current group member recorded. */
+  allMembersRecordedDates: string[];
+  /**
+   * Consecutive recorded days ending today (or yesterday when today is not recorded yet),
+   * scoped to `month`. Null unless `today` was sent and falls inside `month`.
+   */
+  currentStreak: number | null;
+}
+
+export const getMonthlyActivity = (groupId: string, month: string, today?: string) => {
+  const params = new URLSearchParams({ month });
+  if (today) params.set("today", today);
+
+  return apiRequest<MonthlyActivityResponse>(
+    `/groups/${groupId}/diary/activity?${params.toString()}`
+  );
+};
+
 export const getDiaryContext = (groupId: string, date: string) =>
   apiRequest<DiaryContextResponse>(
     `/groups/${groupId}/diary/context?date=${encodeURIComponent(date)}`

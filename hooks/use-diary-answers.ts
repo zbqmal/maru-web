@@ -10,6 +10,7 @@ import {
 } from "@/lib/api/diary";
 import { diaryContextQueryKey } from "@/hooks/use-diary-context";
 import { groupDailyFeedQueryKey } from "./use-group-daily-feed";
+import { monthlyActivityBaseQueryKey } from "./use-monthly-activity";
 
 export const useCreateAnswerMutation = (groupId: string, date: string) => {
   const queryClient = useQueryClient();
@@ -19,6 +20,8 @@ export const useCreateAnswerMutation = (groupId: string, date: string) => {
   return useMutation({
     mutationFn: (input: CreateAnswerInput) => createAnswer(groupId, input),
     onSuccess: async (newAnswer) => {
+      // A new answer can create the day's diary entry, which changes calendar activity.
+      void queryClient.invalidateQueries({ queryKey: monthlyActivityBaseQueryKey(groupId) });
       await queryClient.invalidateQueries({ queryKey: dailyFeedKey });
       queryClient.setQueryData<DiaryContextResponse>(diaryContextKey, (prev) => {
         if (!prev) return prev;

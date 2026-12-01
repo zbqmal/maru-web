@@ -4,6 +4,7 @@ import { createAnswer, updateAnswer } from "@/lib/api/diary";
 import { useCreateAnswerMutation, useUpdateAnswerMutation } from "@/hooks/use-diary-answers";
 import { diaryContextQueryKey } from "@/hooks/use-diary-context";
 import { groupDailyFeedQueryKey } from "@/hooks/use-group-daily-feed";
+import { monthlyActivityBaseQueryKey } from "@/hooks/use-monthly-activity";
 import type { DiaryAnswer, DiaryContextResponse } from "@/lib/api/diary";
 
 jest.mock("@/lib/api/diary", () => ({
@@ -90,6 +91,9 @@ describe("useCreateAnswerMutation", () => {
     expect(updated?.entry?.answers[0]).toMatchObject({ id: "a2", body: "새 답변" });
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: groupDailyFeedQueryKey(GROUP_ID, DATE),
+    });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: monthlyActivityBaseQueryKey(GROUP_ID),
     });
   });
 
@@ -181,7 +185,10 @@ describe("useUpdateAnswerMutation", () => {
 
     // Delay resolution so we can inspect optimistic state
     mockUpdateAnswer.mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve(makeAnswer({ body: "수정된 답변" })), 100))
+      () =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve(makeAnswer({ body: "수정된 답변" })), 100)
+        )
     );
 
     const { result } = renderHook(() => useUpdateAnswerMutation(GROUP_ID, DATE), {
@@ -205,7 +212,10 @@ describe("useUpdateAnswerMutation", () => {
     const queryKey = diaryContextQueryKey(GROUP_ID, DATE);
     qc.setQueryData(queryKey, makeContextWithEntry([makeAnswer({ body: "원래 답변" })]));
 
-    const serverAnswer = makeAnswer({ body: "서버 응답 답변", updatedAt: "2026-08-26T12:00:00.000Z" });
+    const serverAnswer = makeAnswer({
+      body: "서버 응답 답변",
+      updatedAt: "2026-08-26T12:00:00.000Z",
+    });
     mockUpdateAnswer.mockResolvedValueOnce(serverAnswer);
 
     const { result } = renderHook(() => useUpdateAnswerMutation(GROUP_ID, DATE), {

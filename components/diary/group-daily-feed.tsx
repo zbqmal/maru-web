@@ -14,9 +14,19 @@ export interface GroupDailyFeedProps {
   groupId: string;
   date: string;
   totalQuestions: number;
+  /** Card title. Defaults to today's wording used on the diary page. */
+  title?: string;
+  /** Description shown when nobody recorded on `date`. */
+  emptyDescription?: string;
 }
 
-const GroupDailyFeed = ({ groupId, date, totalQuestions }: GroupDailyFeedProps) => {
+const GroupDailyFeed = ({
+  groupId,
+  date,
+  totalQuestions,
+  title = "오늘의 기록",
+  emptyDescription = "멤버들의 오늘 기록이 여기에 나타나요.",
+}: GroupDailyFeedProps) => {
   const { data, isLoading, isError, refetch } = useGroupDailyFeedQuery(groupId, date);
   const { data: currentUser } = useCurrentUserQuery();
   const deletePhotoMutation = useDeleteDiaryPhotoMutation(groupId, date);
@@ -38,25 +48,25 @@ const GroupDailyFeed = ({ groupId, date, totalQuestions }: GroupDailyFeedProps) 
   return (
     <Card className="mt-4">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">오늘의 기록</CardTitle>
+        <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <LoadingSpinner label="오늘의 기록을 불러오는 중..." />
+          <LoadingSpinner label={`${title}을 불러오는 중...`} />
         ) : isError ? (
           <ErrorState
-            description="오늘의 기록을 불러오지 못했어요."
+            description={`${title}을 불러오지 못했어요.`}
             onRetry={() => void refetch()}
           />
         ) : !data || data.members.length === 0 ? (
           <EmptyState
             icon="📝"
             title="아직 기록이 없어요"
-            description="멤버들의 오늘 기록이 여기에 나타나요."
+            description={emptyDescription}
             className="py-10"
           />
         ) : (
-          <ul aria-label="오늘의 기록 목록" className="flex flex-col gap-3">
+          <ul aria-label={`${title} 목록`} className="flex flex-col gap-3">
             {data.members.map((memberEntry) => (
               <li key={memberEntry.userId}>
                 <FeedMemberCard
@@ -85,4 +95,3 @@ const GroupDailyFeed = ({ groupId, date, totalQuestions }: GroupDailyFeedProps) 
 };
 
 export default GroupDailyFeed;
-

@@ -523,6 +523,143 @@
         ]
       }
     },
+    "/groups/{groupId}/image/upload-url": {
+      "post": {
+        "operationId": "GroupController_createImageUpload",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestGroupImageUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Presigned group image upload URL created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedUploadResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Group leader role required."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Request a presigned group image upload URL (leader only)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
+    "/groups/{groupId}/image": {
+      "patch": {
+        "operationId": "GroupController_updateImage",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGroupImageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated group",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Group leader role required."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set a group image (leader only)",
+        "tags": [
+          "Groups"
+        ]
+      },
+      "delete": {
+        "operationId": "GroupController_removeImage",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Group image removed successfully."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Group leader role required."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove a group image (leader only)",
+        "tags": [
+          "Groups"
+        ]
+      }
+    },
     "/groups/{groupId}/transfer-leadership": {
       "post": {
         "operationId": "GroupController_transferLeadership",
@@ -1044,6 +1181,98 @@
         ]
       }
     },
+    "/profile/image/upload-url": {
+      "post": {
+        "operationId": "ProfileController_createImageUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestProfileImageUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Presigned profile image upload URL created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresignedUploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Request a presigned profile image upload URL",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
+    "/profile/image": {
+      "patch": {
+        "operationId": "ProfileController_updateImage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileImageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set own profile image",
+        "tags": [
+          "Profile"
+        ]
+      },
+      "delete": {
+        "operationId": "ProfileController_removeImage",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Profile image removed successfully."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Remove own profile image",
+        "tags": [
+          "Profile"
+        ]
+      }
+    },
     "/groups/{groupId}/diary/context": {
       "get": {
         "description": "Returns the group's active custom questions and the current user's diary entry (if any) for the specified date. The `date` parameter must be the caller's **local date** in `YYYY-MM-DD` format so that users in different timezones each see their own correct diary day.",
@@ -1081,7 +1310,7 @@
             }
           },
           "400": {
-            "description": "date must be a valid ISO 8601 date string (YYYY-MM-DD)."
+            "description": "date must be a valid YYYY-MM-DD date and must not be later than the latest current local date (UTC+14)."
           },
           "401": {
             "description": "Authentication required."
@@ -1138,7 +1367,7 @@
             }
           },
           "400": {
-            "description": "date must be a valid ISO 8601 date string (YYYY-MM-DD)."
+            "description": "date must be a valid YYYY-MM-DD date and must not be later than the latest current local date (UTC+14)."
           },
           "401": {
             "description": "Authentication required."
@@ -1153,6 +1382,73 @@
           }
         ],
         "summary": "Get all group members' diary entries for a given date",
+        "tags": [
+          "Diary"
+        ]
+      }
+    },
+    "/groups/{groupId}/diary/activity": {
+      "get": {
+        "description": "Returns the dates when the current user recorded and when every current group member recorded during the requested calendar month. Diary dates are local calendar dates stored by the group. When `today` (the user's current local date) is provided, the response also includes the current monthly streak.",
+        "operationId": "DiaryController_getMonthlyActivity",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "description": "The calendar month to retrieve in YYYY-MM format.",
+            "schema": {
+              "example": "2026-08",
+              "type": "string"
+            }
+          },
+          {
+            "name": "today",
+            "required": false,
+            "in": "query",
+            "description": "The user's current local date (YYYY-MM-DD). When provided and it falls inside `month`, the response includes the current monthly streak.",
+            "schema": {
+              "format": "date",
+              "example": "2026-08-26",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Monthly diary activity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyActivityResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "month must be a valid month in YYYY-MM format, and today (when provided) must be a current local date."
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Group membership required."
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get a group's monthly diary activity",
         "tags": [
           "Diary"
         ]
@@ -1194,7 +1490,7 @@
             }
           },
           "400": {
-            "description": "Request payload is invalid or an unsupported question type was provided."
+            "description": "Request payload is invalid, an unsupported question type was provided, or date is not currently 'today' anywhere between UTC-12 and UTC+14."
           },
           "401": {
             "description": "Authentication required."
@@ -1473,12 +1769,24 @@
     },
     "/daily-question/today": {
       "get": {
-        "description": "Returns the AI-generated global question for today (UTC date). Returns 404 if today's question has not been generated yet.",
+        "description": "Returns the AI-generated global question for the given `date`, which must be the caller's **local date** (YYYY-MM-DD). Questions are pre-generated ahead of time, so every timezone from UTC-12 to UTC+14 finds its question as soon as its local day starts. Returns 404 if the question for that date has not been generated yet.",
         "operationId": "DailyQuestionController_getTodaysQuestion",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "The caller's local date (YYYY-MM-DD). Must currently be 'today' somewhere between UTC-12 and UTC+14.",
+            "schema": {
+              "format": "date",
+              "example": "2026-08-26",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Today's daily question.",
+            "description": "The daily question for the caller's local date.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1487,11 +1795,14 @@
               }
             }
           },
+          "400": {
+            "description": "date is missing, malformed, or is not currently 'today' anywhere between UTC-12 and UTC+14."
+          },
           "401": {
             "description": "Authentication required."
           },
           "404": {
-            "description": "Today's question has not been generated yet."
+            "description": "The question for that date has not been generated yet."
           }
         },
         "security": [
@@ -1499,7 +1810,7 @@
             "session": []
           }
         ],
-        "summary": "Get today's global daily question",
+        "summary": "Get the global daily question for the caller's local date",
         "tags": [
           "Daily Question"
         ]
@@ -1507,12 +1818,24 @@
     },
     "/daily-question/generate": {
       "post": {
-        "description": "Manually triggers generation of today's question. Idempotent – returns the existing question if already generated.",
+        "description": "Manually triggers generation of the question for `date` (defaults to today in UTC). Accepts current local dates up to the last day the scheduled job pre-generates. Idempotent – returns the existing question if already generated.",
         "operationId": "DailyQuestionController_triggerGeneration",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Date (YYYY-MM-DD) to generate the question for. Defaults to today (UTC). Accepts any current local date up to the last pre-generated day.",
+            "schema": {
+              "format": "date",
+              "example": "2026-08-27",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Today's daily question (newly generated or existing).",
+            "description": "The daily question (newly generated or existing).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1520,6 +1843,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "date is malformed or outside the accepted range."
           },
           "401": {
             "description": "Authentication required."
@@ -1530,7 +1856,7 @@
             "session": []
           }
         ],
-        "summary": "Trigger generation of today's daily question (admin/dev use)",
+        "summary": "Trigger generation of a daily question (admin/dev use)",
         "tags": [
           "Daily Question"
         ]
@@ -1632,6 +1958,10 @@
           "name": {
             "type": "string"
           },
+          "imageKey": {
+            "type": "object",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string"
           },
@@ -1648,6 +1978,7 @@
         "required": [
           "id",
           "name",
+          "imageKey",
           "createdAt",
           "updatedAt",
           "memberships"
@@ -1747,6 +2078,70 @@
             "maxLength": 100
           }
         }
+      },
+      "RequestGroupImageUploadDto": {
+        "type": "object",
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "description": "Image MIME type.",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "example": "image/jpeg"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Image size in bytes.",
+            "minimum": 1,
+            "maximum": 10485760,
+            "example": 1048576
+          }
+        },
+        "required": [
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "PresignedUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "uploadUrl": {
+            "type": "string",
+            "description": "Short-lived S3 URL for directly uploading the image.",
+            "format": "uri"
+          },
+          "storageKey": {
+            "type": "string",
+            "description": "Server-generated S3 object key for the uploaded image."
+          }
+        },
+        "required": [
+          "uploadUrl",
+          "storageKey"
+        ]
+      },
+      "UpdateGroupImageDto": {
+        "type": "object",
+        "properties": {
+          "storageKey": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          }
+        },
+        "required": [
+          "storageKey",
+          "mimeType"
+        ]
       },
       "TransferLeadershipDto": {
         "type": "object",
@@ -2054,6 +2449,52 @@
           "birthday"
         ]
       },
+      "RequestProfileImageUploadDto": {
+        "type": "object",
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "description": "Image MIME type.",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "example": "image/jpeg"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Image size in bytes.",
+            "minimum": 1,
+            "maximum": 10485760,
+            "example": 1048576
+          }
+        },
+        "required": [
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "UpdateProfileImageDto": {
+        "type": "object",
+        "properties": {
+          "storageKey": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          }
+        },
+        "required": [
+          "storageKey",
+          "mimeType"
+        ]
+      },
       "DailyQuestionResponseDto": {
         "type": "object",
         "properties": {
@@ -2344,6 +2785,44 @@
           "members"
         ]
       },
+      "MonthlyActivityResponseDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-08",
+            "format": "month"
+          },
+          "recordedDates": {
+            "description": "Dates on which the current user recorded a diary entry.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "allMembersRecordedDates": {
+            "description": "Dates on which every current group member recorded.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "currentStreak": {
+            "type": "number",
+            "nullable": true,
+            "example": 3,
+            "description": "Consecutive days the current user recorded, ending today (or yesterday when today is not recorded yet) and never crossing into the previous month. Null unless `today` was provided and falls inside `month`."
+          }
+        },
+        "required": [
+          "month",
+          "recordedDates",
+          "allMembersRecordedDates",
+          "currentStreak"
+        ]
+      },
       "CreateAnswerDto": {
         "type": "object",
         "properties": {
@@ -2418,24 +2897,6 @@
         "required": [
           "mimeType",
           "sizeBytes"
-        ]
-      },
-      "PresignedUploadResponseDto": {
-        "type": "object",
-        "properties": {
-          "uploadUrl": {
-            "type": "string",
-            "description": "Short-lived S3 URL for directly uploading the image.",
-            "format": "uri"
-          },
-          "storageKey": {
-            "type": "string",
-            "description": "Server-generated S3 object key for the uploaded image."
-          }
-        },
-        "required": [
-          "uploadUrl",
-          "storageKey"
         ]
       },
       "RegisterDiaryPhotoDto": {

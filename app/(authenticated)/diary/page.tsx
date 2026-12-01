@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorState from "@/components/ui/error-state";
 import LoadingSpinner from "@/components/ui/loading-spinner";
@@ -17,23 +18,17 @@ import type { DiaryAnswer } from "@/lib/api/diary";
 import { uploadFileToPresignedUrl } from "@/lib/api/uploads";
 import { getImageDimensions, isDiaryPhotoMimeType } from "@/lib/utils/media.utils";
 import { getLocalDateString } from "@/lib/utils/date.utils";
+import { getMonthOfDate } from "@/lib/utils/calendar.utils";
+import { useMonthlyActivityQuery } from "@/hooks/use-monthly-activity";
+import MonthlyStreakCard from "@/components/calendar/monthly-streak-card";
 import { PhotoUploadState, SelectedPhoto } from "@/lib/types/media.types";
 
-const StreakPlaceholderCard = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle className="flex items-center gap-2 text-sm">
-        <span aria-hidden="true">🔥</span>
-        연속 기록 현황
-      </CardTitle>
-    </CardHeader>
-    <CardContent>
-      <p className="text-muted-foreground text-sm">그룹에 참여하면 연속 기록을 확인할 수 있어요.</p>
-    </CardContent>
-  </Card>
-);
+interface MonthSummaryCardProps {
+  recordedDays: number | undefined;
+  allMembersDays: number | undefined;
+}
 
-const CalendarPlaceholderCard = () => (
+const MonthSummaryCard = ({ recordedDays, allMembersDays }: MonthSummaryCardProps) => (
   <Card>
     <CardHeader>
       <CardTitle className="flex items-center gap-2 text-sm">
@@ -41,10 +36,16 @@ const CalendarPlaceholderCard = () => (
         이번 달 기록
       </CardTitle>
     </CardHeader>
-    <CardContent>
-      <p className="text-muted-foreground text-sm">
-        그룹에 참여하면 달력에서 기록을 확인할 수 있어요.
+    <CardContent className="flex flex-col gap-2 text-sm">
+      <p>
+        내가 기록한 날 <strong>{recordedDays ?? "-"}</strong>일
       </p>
+      <p>
+        모두가 기록한 날 <strong>{allMembersDays ?? "-"}</strong>일
+      </p>
+      <Link href="/calendar" className="text-xs font-medium text-primary hover:underline">
+        달력에서 보기
+      </Link>
     </CardContent>
   </Card>
 );
@@ -55,6 +56,11 @@ const DiaryPage = () => {
   const { data, isLoading, isError, refetch } = useDiaryContextQuery(activeGroup?.id ?? null, date);
 
   const groupId = activeGroup?.id ?? "";
+  const monthlyActivity = useMonthlyActivityQuery(
+    activeGroup?.id ?? null,
+    getMonthOfDate(date),
+    date
+  );
   const createAnswerMutation = useCreateAnswerMutation(groupId, date);
   const updateAnswerMutation = useUpdateAnswerMutation(groupId, date);
   const registerPhotoMutation = useRegisterDiaryPhotoMutation(groupId, date);
@@ -228,10 +234,18 @@ const DiaryPage = () => {
       </div>
 
       {/* Right sidebar */}
-      <aside aria-label="요약 정보" className="hidden w-64 shrink-0 flex-col gap-4 lg:flex">
-        <StreakPlaceholderCard />
-        <CalendarPlaceholderCard />
-      </aside>
+      {activeGroup && (
+        <aside aria-label="요약 정보" className="hidden w-64 shrink-0 flex-col gap-4 lg:flex">
+          <MonthlyStreakCard
+            streak={monthlyActivity.data?.currentStreak}
+            isLoading={monthlyActivity.isLoading}
+          />
+          <MonthSummaryCard
+            recordedDays={monthlyActivity.data?.recordedDates.length}
+            allMembersDays={monthlyActivity.data?.allMembersRecordedDates.length}
+          />
+        </aside>
+      )}
     </div>
   );
 };
